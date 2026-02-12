@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trading Journal</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header card">
+        <div>
+          <p class="eyebrow">Performance Journal</p>
+          <h1>Trading Journal</h1>
+          <p class="subtitle">Track trades, monitor edge, and stay disciplined.</p>
+        </div>
+        <button id="newTradeBtn" class="btn btn-primary" type="button">New Trade</button>
+      </header>
+
+      <main class="main-content">
+        <section class="stats-grid">
+          <article class="card stat-card">
+            <p class="stat-label">Total P&amp;L</p>
+            <p id="statTotalPnl" class="stat-value">$0.00</p>
+          </article>
+          <article class="card stat-card">
+            <p class="stat-label">Win Rate</p>
+            <p id="statWinRate" class="stat-value neutral">0.0%</p>
+          </article>
+          <article class="card stat-card">
+            <p class="stat-label">Avg Win</p>
+            <p id="statAvgWin" class="stat-value positive">$0.00</p>
+          </article>
+          <article class="card stat-card">
+            <p class="stat-label">Avg Loss</p>
+            <p id="statAvgLoss" class="stat-value negative">$0.00</p>
+          </article>
+        </section>
+
+        <section class="card chart-card">
+          <div class="section-head">
+            <h2>Cumulative P&amp;L</h2>
+            <p class="section-subtitle">Running equity curve by trade date</p>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="pnlChart" aria-label="Cumulative P&L chart" role="img"></canvas>
+            <div id="chartEmpty" class="empty-state" hidden>
+              No trades yet. Add your first trade to build your equity curve.
+            </div>
+          </div>
+        </section>
+
+        <section class="card table-card">
+          <div class="section-head">
+            <h2>Trades</h2>
+            <p class="section-subtitle">All recorded positions</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Symbol</th>
+                  <th>Direction</th>
+                  <th class="text-right">Entry</th>
+                  <th class="text-right">Exit</th>
+                  <th class="text-right">Qty</th>
+                  <th class="text-right">P&amp;L</th>
+                  <th class="text-right">P&amp;L %</th>
+                  <th>Setup</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tradesTableBody"></tbody>
+            </table>
+            <div id="tableEmpty" class="empty-state" hidden>
+              No trades recorded yet. Click "New Trade" to get started.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="tradeModal" class="modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal="true"></div>
+      <div class="modal-panel card" role="dialog" aria-modal="true" aria-labelledby="tradeModalTitle">
+        <div class="modal-head">
+          <h2 id="tradeModalTitle">Add Trade</h2>
+          <button id="closeModalBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Close modal">
+            x
+          </button>
+        </div>
+
+        <form id="tradeForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="date">Date *</label>
+              <input id="date" name="date" type="date" required />
+              <p id="error-date" class="error-text"></p>
+            </div>
+            <div class="field">
+              <label for="symbol">Symbol *</label>
+              <input id="symbol" name="symbol" type="text" placeholder="AAPL" autocomplete="off" required />
+              <p id="error-symbol" class="error-text"></p>
+            </div>
+            <div class="field">
+              <label for="direction">Direction *</label>
+              <select id="direction" name="direction" required>
+                <option value="long">Long</option>
+                <option value="short">Short</option>
+              </select>
+              <p id="error-direction" class="error-text"></p>
+            </div>
+            <div class="field">
+              <label for="quantity">Quantity *</label>
+              <input id="quantity" name="quantity" type="number" step="0.01" placeholder="100" required />
+              <p id="error-quantity" class="error-text"></p>
+            </div>
+            <div class="field">
+              <label for="entryPrice">Entry Price *</label>
+              <input id="entryPrice" name="entryPrice" type="number" step="0.01" placeholder="150.00" required />
+              <p id="error-entryPrice" class="error-text"></p>
+            </div>
+            <div class="field">
+              <label for="exitPrice">Exit Price *</label>
+              <input id="exitPrice" name="exitPrice" type="number" step="0.01" placeholder="153.20" required />
+              <p id="error-exitPrice" class="error-text"></p>
+            </div>
+            <div class="field">
+              <label for="setup">Setup</label>
+              <input id="setup" name="setup" type="text" placeholder="Breakout" />
+              <p id="error-setup" class="error-text"></p>
+            </div>
+            <div class="field field-notes">
+              <label for="notes">Notes</label>
+              <textarea id="notes" name="notes" rows="3" placeholder="Execution notes, market context..."></textarea>
+              <p id="error-notes" class="error-text"></p>
+            </div>
+          </div>
+
+          <div class="preview-card">
+            <p class="preview-label">Live P&amp;L Preview</p>
+            <p id="pnlPreviewValue" class="preview-value">$0.00</p>
+            <p id="pnlPreviewPercent" class="preview-percent">0.00%</p>
+          </div>
+
+          <div class="modal-actions">
+            <button id="cancelTradeBtn" class="btn btn-ghost" type="button">Cancel</button>
+            <button id="saveTradeBtn" class="btn btn-primary" type="submit">Save Trade</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
